@@ -79,10 +79,11 @@
         .contract-paper { padding: 34px 44px 40px; color: #0f172a; line-height: 1.66; font-size: 15.5px; border-top: 6px solid #1e293b; }
         .top-room { display: flex; justify-content: flex-end; margin-bottom: 6px; font-size: 15px; }
         .room-line { min-width: 170px; border-bottom: 1.5px dotted #0f172a; text-align: center; padding: 0 8px; font-weight: 700; }
-        .header-row { display: grid; grid-template-columns: 185px 1fr 185px; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1.5px solid #0f172a; }
+        .header-row { display: grid; grid-template-columns: 185px 1fr 185px; align-items: center; gap: 10px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1.5px solid #0f172a; }
         @media (max-width: 640px) { .header-row { grid-template-columns: 1fr; text-align: center; } .contract-paper { padding: 22px 18px; } }
         .brand-logo-wrap { display: flex; align-items: center; justify-content: center; min-height: 98px; }
         .contract-title-wrap { text-align: center; } .contract-title { font-size: 26px; font-weight: 700; } .contract-subtitle { font-size: 13px; color: #475569; margin-top: 2px; }
+        .dorm-address-box { margin: 0 0 14px; padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 14.5px; line-height: 1.55; color: #1e293b; }
         .date-line { text-align: center; margin: 6px 0 18px; font-size: 15.5px; }
         .fill { display: inline-block; border-bottom: 1.5px dotted #0f172a; padding: 0 6px; min-width: 60px; text-align: center; font-weight: 600; }
         .fill-wide { min-width: 190px; } .fill-med { min-width: 110px; }
@@ -111,7 +112,7 @@
             .top-nav, .panel, .directory-card, #imgPreviewBox { display: none !important; }
             #viewContract { display: block !important; } .layout { display: block; }
             .contract-paper { box-shadow: none; padding: 18px 24px; border-radius: 0; border-top: none; }
-            .consent-box, .id-card-box { background: #fff; border-color: #0f172a; break-inside: avoid; }
+            .dorm-address-box, .consent-box, .id-card-box { background: #fff; border-color: #0f172a; break-inside: avoid; }
             .id-card-box.hide-on-print { display: none !important; }
             .id-card-box { break-before: page; page-break-before: always; }
             .id-card-grid { grid-template-columns: 1fr; } .id-card-item img { max-height: 460px; }
@@ -131,7 +132,7 @@
         <div class="panel">
             <h2>กรอกข้อมูลสัญญาเช่า</h2>
             <div class="form-row">
-                <div class="form-group"><label>เลขห้อง</label><input type="text" id="roomNo" list="roomOptions" value="22" oninput="renderContract()"><datalist id="roomOptions"><option value="22"><option value="22/1"><option value="22/2"><option value="22/3"><option value="22/4"><option value="22/5"><option value="22/6"><option value="22/7"><option value="22/8"><option value="22/9"><option value="22/10"><option value="22/11"><option value="22/12"><option value="22/13"><option value="26"></datalist></div>
+                <div class="form-group"><label>เลขห้อง</label><input type="text" id="roomNo" list="roomOptions" value="22" oninput="renderContract()"><datalist id="roomOptions"><option value="22"><option value="22/1"><option value="22/2"><option value="22/3"><option value="22/4"><option value="22/5"><option value="22/6"><option value="22/7"><option value="22/8"><option value="22/9"><option value="22/10"><option value="22/11"><option value="22/12"><option value="22/13"><option value="22/14"></datalist></div>
                 <div class="form-group"><label>วันที่ทำสัญญา</label><input type="text" id="signDay" placeholder="เช่น 30" oninput="renderContract()"></div>
             </div>
             <div class="form-row"><div class="form-group"><label>เดือน</label><input type="text" id="signMonth" placeholder="เช่น ธันวาคม" oninput="renderContract()"></div><div class="form-group"><label>พ.ศ.</label><input type="text" id="signYear" placeholder="เช่น 2569" oninput="renderContract()"></div></div>
@@ -178,6 +179,7 @@
                 <div class="contract-title-wrap"><div class="contract-title">สัญญาเช่าห้องพักอาศัย</div><div class="contract-subtitle">หนังสือสัญญาเช่าเพื่อการอยู่อาศัย</div></div>
                 <div></div>
             </div>
+            <div class="dorm-address-box" id="outDormAddress"><strong>ที่ตั้งหอพัก Diamond Home:</strong> บ้านเลขที่ 22 ถนนเทศบาล 1 ซอย 9 ต.ในเมือง อ.เมืองกำแพงเพชร จ.กำแพงเพชร 62000</div>
             <div class="date-line">วันที่ <span class="fill fill-med" id="outDay"></span> เดือน <span class="fill fill-med" id="outMonth"></span> พ.ศ. <span class="fill fill-med" id="outYear"></span></div>
             <div>ข้าพเจ้า (ผู้เช่า) <span class="fill fill-wide" id="outTenantName"></span> อยู่บ้านเลขที่ <span class="fill" id="outHouseNo"></span> หมู่ <span class="fill" id="outMoo"></span></div>
             <div style="margin-top:6px;">ถนน <span class="fill fill-med" id="outRoad"></span> ตำบล <span class="fill fill-med" id="outSubdistrict"></span> อำเภอ <span class="fill fill-med" id="outDistrict"></span> จังหวัด <span class="fill fill-med" id="outProvince"></span></div>
@@ -226,6 +228,7 @@ const LEGACY_STORAGE_KEY='diamond_home_contracts_v3',DB_NAME='diamond_home_contr
 let contractsCache=[],currentEditingId=null,consentTimestamp='',docsState=[],activeDocDrag=null;
 const sigState={tenant:{hasStroke:false},landlord:{hasStroke:false}},formatNum=(n)=>Number(n||0).toLocaleString('th-TH'),escapeHtml=(s)=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 function setText(id,val){const el=document.getElementById(id);if(el)el.innerText=val;}
+function setHtml(id,val){const el=document.getElementById(id);if(el)el.innerHTML=val;}
 function openContractsDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE_NAME))r.result.createObjectStore(STORE_NAME,{keyPath:'id'});};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function dbGetAllContracts(){const db=await openContractsDB();return new Promise((res,rej)=>{const r=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});}
 async function dbPutContract(rec){const db=await openContractsDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(rec);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}
@@ -260,30 +263,17 @@ function loadSignatureFromDataUrl(key,u){const c=document.getElementById(key==='
 function onAgreeChange(){consentTimestamp=document.getElementById('agreeCheckbox').checked?(consentTimestamp||new Date().toLocaleString('th-TH')):'';renderConsentMeta();}
 function renderConsentMeta(){const ok=document.getElementById('agreeCheckbox').checked,m=document.getElementById('consentMeta');m.innerText=ok?`ยืนยันแล้ว: ยินยอมรับข้อตกลงและอ่านครบถ้วนตามกฎหมาย (${consentTimestamp||new Date().toLocaleString('th-TH')})`:'สถานะ: ยังไม่ได้ติ๊กยินยอม';m.style.color=ok?'#0f9d58':'#475569';}
 function getFormData(){const agreed=document.getElementById('agreeCheckbox').checked,roomNo=document.getElementById('roomNo').value.trim(),first=docsState[0]||null;return{id:currentEditingId||`dh-${roomNo||'room'}-${Date.now()}`,updatedAt:Date.now(),roomNo,signDay:document.getElementById('signDay').value.trim(),signMonth:document.getElementById('signMonth').value.trim(),signYear:document.getElementById('signYear').value.trim(),tenantName:document.getElementById('tenantName').value.trim(),houseNo:document.getElementById('houseNo').value.trim(),moo:document.getElementById('moo').value.trim(),road:document.getElementById('road').value.trim(),subdistrict:document.getElementById('subdistrict').value.trim(),district:document.getElementById('district').value.trim(),province:document.getElementById('province').value.trim(),phone:document.getElementById('phone').value.trim(),occupation:document.getElementById('occupation').value.trim(),landlordName:document.getElementById('landlordName').value.trim()||'น.ส. น้ำเพชร พฤกษอานัน',rentFee:Number(document.getElementById('rentFee').value||2700),depositFee:Number(document.getElementById('depositFee').value||2000),agreed,consentTimestamp:agreed?(consentTimestamp||new Date().toLocaleString('th-TH')):'',printIdCard:document.getElementById('printIdCardCheckbox').checked,watermarkEnabled:document.getElementById('watermarkCheckbox').checked,watermarkText:(document.getElementById('watermarkText').value||'').trim()||DEFAULT_WATERMARK_TEXT,documents:docsState.map(d=>({...d})),idCardName:first?first.name:'',idCardType:first?first.type:'',idCardData:first?(first.mergedDataUrl||first.bakedDataUrl||first.originalDataUrl||''):'',idCardWatermarked:Boolean(first&&first.watermarked),tenantSigData:sigState.tenant.hasStroke?document.getElementById('tenantSigCanvas').toDataURL('image/png'):'',landlordSigData:sigState.landlord.hasStroke?document.getElementById('landlordSigCanvas').toDataURL('image/png'):''};}
-function renderContract() {
-    const d = getFormData();
-    const map = {
-        roomNo: 'outRoomNo',
-        signDay: 'outDay',
-        signMonth: 'outMonth',
-        signYear: 'outYear',
-        tenantName: 'outTenantName',
-        houseNo: 'outHouseNo',
-        moo: 'outMoo',
-        road: 'outRoad',
-        subdistrict: 'outSubdistrict',
-        district: 'outDistrict',
-        province: 'outProvince',
-        phone: 'outPhone',
-        occupation: 'outOccupation'
-    };
-    Object.entries(map).forEach(([key, outId]) => setText(outId, d[key]));
-    setText('outLandlord', d.landlordName);
-    setText('outRentFee', formatNum(d.rentFee));
-    setText('outDepositFee', formatNum(d.depositFee));
-    setText('outDepositFee2', formatNum(d.depositFee));
-    setText('outSignTenant', d.tenantName ? `(${d.tenantName})` : '');
-    setText('outSignLandlord', `(${d.landlordName})`);
+function renderContract(){
+    const d=getFormData();
+    const map={roomNo:'outRoomNo',signDay:'outDay',signMonth:'outMonth',signYear:'outYear',tenantName:'outTenantName',houseNo:'outHouseNo',moo:'outMoo',road:'outRoad',subdistrict:'outSubdistrict',district:'outDistrict',province:'outProvince',phone:'outPhone',occupation:'outOccupation'};
+    Object.entries(map).forEach(([k,outId])=>setText(outId,d[k]));
+    setHtml('outDormAddress',`<strong>ที่ตั้งหอพัก Diamond Home:</strong> บ้านเลขที่ ${escapeHtml(d.roomNo||'22')} ถนนเทศบาล 1 ซอย 9 ต.ในเมือง อ.เมืองกำแพงเพชร จ.กำแพงเพชร 62000`);
+    setText('outLandlord',d.landlordName);
+    setText('outRentFee',formatNum(d.rentFee));
+    setText('outDepositFee',formatNum(d.depositFee));
+    setText('outDepositFee2',formatNum(d.depositFee));
+    setText('outSignTenant',d.tenantName?`(${d.tenantName})`:'');
+    setText('outSignLandlord',`(${d.landlordName})`);
     renderConsentMeta();
     renderDocsPreview();
     updateActiveBanner();
