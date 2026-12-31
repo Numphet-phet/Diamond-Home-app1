@@ -23,7 +23,7 @@
             padding: 12px 16px;
             border-radius: 12px;
             box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
         .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
         .tab-btn {
@@ -42,6 +42,50 @@
             border-color: #1e293b;
         }
         .nav-meta { font-size: 13px; color: #475569; }
+
+        .quick-rooms-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            border-left: 5px solid #1e293b;
+        }
+        .quick-rooms-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .quick-rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 8px;
+        }
+        .room-tile {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 13px;
+        }
+        .room-tile.occupied {
+            background: #ffffff;
+            border-color: #cbd5e1;
+        }
+        .room-tile-info { min-width: 0; }
+        .room-tile-title { font-weight: 700; color: #0f172a; }
+        .room-tile-sub { color: #64748b; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 195px; }
+        .room-tile-actions { display: flex; gap: 4px; flex-shrink: 0; }
 
         .layout { display: grid; grid-template-columns: 420px 1fr; gap: 20px; align-items: start; }
         @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
@@ -187,11 +231,12 @@
         .btn-mini-blue { background: #dbeafe; color: #1d4ed8; }
         .status-msg { margin-top: 8px; font-size: 13px; min-height: 18px; }
 
-        .saved-list { margin-top: 14px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+        .saved-list { margin-top: 14px; border-top: 1px solid #e2e8f0; padding-top: 10px; max-height: 460px; overflow-y: auto; }
         .saved-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 6px;
             padding: 6px 8px;
             border: 1px solid #e2e8f0;
             border-radius: 6px;
@@ -249,6 +294,7 @@
         .badge-ok { background: #dcfce7; color: #166534; }
         .badge-warn { background: #fef3c7; color: #92400e; }
         .badge-doc { background: #dbeafe; color: #1e40af; }
+        .badge-empty { background: #f1f5f9; color: #64748b; }
         .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
         .contract-paper {
@@ -332,7 +378,7 @@
 
         @media print {
             body { background: #ffffff; padding: 0; }
-            .top-nav, .panel, .directory-card, #imgPreviewBox { display: none !important; }
+            .top-nav, .quick-rooms-card, .panel, .directory-card, #imgPreviewBox { display: none !important; }
             #viewContract { display: block !important; }
             .layout { display: block; }
             .contract-paper { box-shadow: none; padding: 18px 24px; border-radius: 0; border-top: none; }
@@ -352,6 +398,14 @@
             <button type="button" class="tab-btn" id="tabDirectoryBtn" onclick="switchTab('directory')">📋 รายชื่อผู้เช่าทั้งหมด (<span id="tenantCountBadge">0</span>)</button>
         </div>
         <div class="nav-meta" id="activeContractBanner">กำลังสร้างสัญญาใหม่</div>
+    </div>
+
+    <div class="quick-rooms-card" id="quickRoomStrip">
+        <div class="quick-rooms-head">
+            <span>สถานะห้องพักทั้งหมด — <span id="quickRoomCount">0/15 ห้อง</span></span>
+            <span style="font-size:12px;color:#64748b;font-weight:400;">เรียงครบทั้ง 15 ห้อง (คลิกดูใบสัญญาหรือทำสัญญาได้ทันที)</span>
+        </div>
+        <div class="quick-rooms-grid" id="quickRoomList"></div>
     </div>
 
     <div id="viewContract" class="layout">
@@ -501,7 +555,7 @@
             <div id="statusMsg" class="status-msg"></div>
 
             <div class="saved-list">
-                <label>บันทึกล่าสุด (คลิกดูรายชื่อทั้งหมดได้ที่แท็บด้านบน)</label>
+                <label>รายการห้องทั้งหมด (15 ห้อง)</label>
                 <div id="savedListBox"></div>
             </div>
         </div>
@@ -647,13 +701,15 @@
     <div id="viewDirectory" class="directory-card hidden">
         <div class="directory-head">
             <div>
-                <h2>รายชื่อผู้เช่าหอพักทั้งหมด (Diamond Home)</h2>
+                <h2>รายชื่อผู้เช่าหอพักทั้งหมด (Diamond Home — 15 ห้อง)</h2>
                 <div style="font-size:13px;color:#64748b;">คลิก "ดูใบสัญญา" ที่แต่ละห้องเพื่อเปิดดูสัญญา เอกสารที่เซ็นแยกแล้ว และลายเซ็นย้อนหลัง</div>
             </div>
             <div class="directory-controls">
                 <input type="text" id="searchTenantInput" placeholder="ค้นหาเลขห้อง / ชื่อ / เบอร์โทร..." oninput="renderDirectory()">
                 <select id="filterTenantSelect" onchange="renderDirectory()">
-                    <option value="all">ทั้งหมด</option>
+                    <option value="all">ทั้งหมด (15 ห้อง)</option>
+                    <option value="occupied">มีผู้เช่าแล้ว</option>
+                    <option value="vacant">ห้องว่าง</option>
                     <option value="agreed">เซ็นยินยอมแล้ว</option>
                     <option value="hasDoc">แนบเอกสารแล้ว</option>
                     <option value="pending">ยังไม่ครบ</option>
@@ -706,6 +762,11 @@
     const STORE_NAME = 'contracts';
     const DEFAULT_WATERMARK_TEXT = 'รับรองสำเนาถูกต้อง ใช้สำหรับทำสัญญาเช่าเท่านั้น';
     const DOC_TYPES = ['สำเนาบัตรประชาชน', 'บัตรต่างด้าว', 'ใบอนุญาตทำงาน', 'สำเนาทะเบียนบ้าน', 'เอกสารอื่นๆ'];
+    const ALL_15_ROOMS = [
+        '22', '22/1', '22/2', '22/3', '22/4',
+        '22/5', '22/6', '22/7', '22/8', '22/9',
+        '22/10', '22/11', '22/12', '22/13', '26'
+    ];
 
     let contractsCache = [];
     let currentEditingId = null;
@@ -799,10 +860,34 @@
         });
     }
 
+    function getAllRoomsDisplayList() {
+        const mapByRoom = new Map();
+        const extraContracts = [];
+        contractsCache.forEach(item => {
+            const key = String(item.roomNo || '').trim();
+            if (key && ALL_15_ROOMS.includes(key) && !mapByRoom.has(key)) {
+                mapByRoom.set(key, item);
+            } else {
+                extraContracts.push(item);
+            }
+        });
+
+        const rows = ALL_15_ROOMS.map(roomNo => ({
+            roomNo,
+            contract: mapByRoom.get(roomNo) || null
+        }));
+
+        extraContracts.forEach(contract => {
+            rows.push({ roomNo: contract.roomNo || '-', contract });
+        });
+        return rows;
+    }
+
     async function refreshContractsCache() {
         const rows = await dbGetAllContracts();
         contractsCache = sortContractsByRoom(rows);
         updateTenantBadge();
+        renderQuickRoomList();
         renderSavedList();
         renderDirectory();
     }
@@ -818,6 +903,52 @@
         document.getElementById('tabContractBtn').classList.toggle('active', !isDir);
         document.getElementById('tabDirectoryBtn').classList.toggle('active', isDir);
         if (isDir) renderDirectory();
+    }
+
+    function startNewContractForRoom(roomNo) {
+        clearForm();
+        document.getElementById('roomNo').value = roomNo;
+        switchTab('contract');
+        renderContract();
+        document.getElementById('tenantName').focus();
+    }
+
+    function renderQuickRoomList() {
+        const countEl = document.getElementById('quickRoomCount');
+        const listEl = document.getElementById('quickRoomList');
+        if (!countEl || !listEl) return;
+
+        const rows = getAllRoomsDisplayList();
+        const occupied = rows.filter(r => r.contract).length;
+        countEl.innerText = `มีผู้เช่า ${occupied}/${rows.length} ห้อง`;
+
+        listEl.innerHTML = rows.map(({ roomNo, contract }) => {
+            if (!contract) {
+                return `
+                    <div class="room-tile">
+                        <div class="room-tile-info">
+                            <div class="room-tile-title">ห้อง ${escapeHtml(roomNo)}</div>
+                            <div class="room-tile-sub">ว่าง / ยังไม่บันทึกสัญญา</div>
+                        </div>
+                        <div class="room-tile-actions">
+                            <button type="button" class="btn-load" onclick="startNewContractForRoom('${escapeHtml(roomNo)}')">ทำสัญญา</button>
+                        </div>
+                    </div>
+                `;
+            }
+            const statusIcon = contract.agreed ? '✅' : '⏳';
+            return `
+                <div class="room-tile occupied">
+                    <div class="room-tile-info">
+                        <div class="room-tile-title">ห้อง ${escapeHtml(roomNo)} ${statusIcon}</div>
+                        <div class="room-tile-sub">${escapeHtml(contract.tenantName || 'ไม่ระบุชื่อ')}${contract.phone ? ` • ${escapeHtml(contract.phone)}` : ''}</div>
+                    </div>
+                    <div class="room-tile-actions">
+                        <button type="button" class="btn-load" onclick="openContractById('${escapeHtml(contract.id)}')">ดูใบสัญญา</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
     }
 
     function updateActiveBanner() {
@@ -1070,6 +1201,7 @@
 
         function syncSize() {
             const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
             const ratio = Math.max(window.devicePixelRatio || 1, 1);
             canvas.width = Math.max(1, Math.floor(rect.width * ratio));
             canvas.height = Math.max(1, Math.floor(rect.height * ratio));
@@ -1106,8 +1238,15 @@
             ctx.stroke();
         };
 
+        canvas._syncSize = syncSize;
         requestAnimationFrame(syncSize);
     }
+
+    window.addEventListener('resize', () => {
+        document.querySelectorAll('canvas.doc-sig-canvas').forEach(c => {
+            if (typeof c._syncSize === 'function') c._syncSize();
+        });
+    });
 
     window.addEventListener('pointerup', async () => {
         if (!activeDocDrag) return;
@@ -1466,19 +1605,26 @@
 
     function renderSavedList() {
         const box = document.getElementById('savedListBox');
-        const previewList = contractsCache.slice(0, 5);
-        if (!previewList.length) {
-            box.innerHTML = '<div style="font-size:13px;color:#777;">ยังไม่มีสัญญาที่บันทึก</div>';
-            return;
-        }
-        box.innerHTML = previewList.map(item => {
-            const docCount = Array.isArray(item.documents) ? item.documents.length : (item.idCardData ? 1 : 0);
+        const rows = getAllRoomsDisplayList();
+
+        box.innerHTML = rows.map(({ roomNo, contract }) => {
+            if (!contract) {
+                return `
+                    <div class="saved-item">
+                        <span><strong>ห้อง ${escapeHtml(roomNo)}</strong> <span style="color:#64748b;">(ว่าง)</span></span>
+                        <div>
+                            <button class="btn-load" onclick="startNewContractForRoom('${escapeHtml(roomNo)}')">สร้างสัญญา</button>
+                        </div>
+                    </div>
+                `;
+            }
+            const docCount = Array.isArray(contract.documents) ? contract.documents.length : (contract.idCardData ? 1 : 0);
             return `
                 <div class="saved-item">
-                    <span><strong>ห้อง ${escapeHtml(item.roomNo || '-')}</strong> ${escapeHtml(item.tenantName || 'ไม่ระบุชื่อ')} ${item.agreed ? '✓' : ''} ${docCount ? `🪪${docCount}` : ''}</span>
+                    <span><strong>ห้อง ${escapeHtml(roomNo)}</strong> ${escapeHtml(contract.tenantName || 'ไม่ระบุชื่อ')} ${contract.agreed ? '✓' : ''} ${docCount ? `🪪${docCount}` : ''}</span>
                     <div>
-                        <button class="btn-load" onclick="openContractById('${escapeHtml(item.id)}')">เปิด</button>
-                        <button class="btn-del" onclick="deleteContractById('${escapeHtml(item.id)}')">ลบ</button>
+                        <button class="btn-load" onclick="openContractById('${escapeHtml(contract.id)}')">เปิด</button>
+                        <button class="btn-del" onclick="deleteContractById('${escapeHtml(contract.id)}')">ลบ</button>
                     </div>
                 </div>
             `;
@@ -1488,38 +1634,60 @@
     function renderDirectory() {
         const q = (document.getElementById('searchTenantInput').value || '').trim().toLowerCase();
         const filter = document.getElementById('filterTenantSelect').value;
+        const rows = getAllRoomsDisplayList();
 
-        const filtered = contractsCache.filter(item => {
-            const docCount = Array.isArray(item.documents) ? item.documents.length : (item.idCardData ? 1 : 0);
+        const filtered = rows.filter(({ roomNo, contract }) => {
+            const docCount = contract
+                ? (Array.isArray(contract.documents) ? contract.documents.length : (contract.idCardData ? 1 : 0))
+                : 0;
             const matchQ = !q ||
-                String(item.roomNo || '').toLowerCase().includes(q) ||
-                String(item.tenantName || '').toLowerCase().includes(q) ||
-                String(item.phone || '').toLowerCase().includes(q);
+                String(roomNo || '').toLowerCase().includes(q) ||
+                String(contract?.tenantName || '').toLowerCase().includes(q) ||
+                String(contract?.phone || '').toLowerCase().includes(q);
             if (!matchQ) return false;
-            if (filter === 'agreed') return Boolean(item.agreed);
+            if (filter === 'occupied') return Boolean(contract);
+            if (filter === 'vacant') return !contract;
+            if (filter === 'agreed') return Boolean(contract?.agreed);
             if (filter === 'hasDoc') return docCount > 0;
-            if (filter === 'pending') return !item.agreed || docCount === 0;
+            if (filter === 'pending') return !contract || !contract.agreed || docCount === 0;
             return true;
         });
 
         const totalDeposit = contractsCache.reduce((sum, x) => sum + Number(x.depositFee || 0), 0);
-        document.getElementById('statTotalRooms').innerText = contractsCache.length;
+        document.getElementById('statTotalRooms').innerText = `${contractsCache.length} / ${rows.length}`;
         document.getElementById('statAgreedRooms').innerText = contractsCache.filter(x => x.agreed).length;
         document.getElementById('statDocRooms').innerText = contractsCache.filter(x => (Array.isArray(x.documents) && x.documents.length) || x.idCardData).length;
         document.getElementById('statDepositTotal').innerText = formatNum(totalDeposit);
 
         const tbody = document.getElementById('directoryTableBody');
         if (!filtered.length) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">ไม่พบรายชื่อผู้เช่าตามเงื่อนไข</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">ไม่พบห้องพักตามเงื่อนไข</td></tr>';
             return;
         }
 
-        tbody.innerHTML = filtered.map(item => {
-            const dateStr = [item.signDay, item.signMonth, item.signYear].filter(Boolean).join(' ') || '-';
-            const docs = Array.isArray(item.documents) ? item.documents : [];
-            const docCount = docs.length || (item.idCardData ? 1 : 0);
+        tbody.innerHTML = filtered.map(({ roomNo, contract }) => {
+            if (!contract) {
+                return `
+                    <tr>
+                        <td><strong>ห้อง ${escapeHtml(roomNo)}</strong></td>
+                        <td style="color:#64748b;">ว่าง</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><span class="badge badge-empty">ห้องว่าง</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <button type="button" class="btn-load" onclick="startNewContractForRoom('${escapeHtml(roomNo)}')">ทำสัญญา</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+            const dateStr = [contract.signDay, contract.signMonth, contract.signYear].filter(Boolean).join(' ') || '-';
+            const docs = Array.isArray(contract.documents) ? contract.documents : [];
+            const docCount = docs.length || (contract.idCardData ? 1 : 0);
             const signedDocCount = docs.filter(d => d.sigDataUrl).length;
-            const agreeBadge = item.agreed
+            const agreeBadge = contract.agreed
                 ? '<span class="badge badge-ok">ยินยอมแล้ว</span>'
                 : '<span class="badge badge-warn">รอยืนยัน</span>';
             const docBadge = docCount
@@ -1527,17 +1695,17 @@
                 : '';
             return `
                 <tr>
-                    <td><strong>ห้อง ${escapeHtml(item.roomNo || '-')}</strong></td>
-                    <td>${escapeHtml(item.tenantName || 'ไม่ระบุชื่อ')}</td>
-                    <td>${escapeHtml(item.phone || '-')}</td>
+                    <td><strong>ห้อง ${escapeHtml(roomNo)}</strong></td>
+                    <td>${escapeHtml(contract.tenantName || 'ไม่ระบุชื่อ')}</td>
+                    <td>${escapeHtml(contract.phone || '-')}</td>
                     <td>${escapeHtml(dateStr)}</td>
-                    <td>${formatNum(item.rentFee)} / ${formatNum(item.depositFee)}</td>
+                    <td>${formatNum(contract.rentFee)} / ${formatNum(contract.depositFee)}</td>
                     <td>${agreeBadge} ${docBadge}</td>
                     <td>
                         <div class="row-actions">
-                            <button type="button" class="btn-load" onclick="openContractById('${escapeHtml(item.id)}')">ดูใบสัญญา</button>
-                            <button type="button" class="btn-mini btn-mini-blue" onclick="openContractById('${escapeHtml(item.id)}', true)">พิมพ์</button>
-                            <button type="button" class="btn-del" onclick="deleteContractById('${escapeHtml(item.id)}')">ลบ</button>
+                            <button type="button" class="btn-load" onclick="openContractById('${escapeHtml(contract.id)}')">ดูใบสัญญา</button>
+                            <button type="button" class="btn-mini btn-mini-blue" onclick="openContractById('${escapeHtml(contract.id)}', true)">พิมพ์</button>
+                            <button type="button" class="btn-del" onclick="deleteContractById('${escapeHtml(contract.id)}')">ลบ</button>
                         </div>
                     </td>
                 </tr>
